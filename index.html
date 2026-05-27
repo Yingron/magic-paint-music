@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>魔法绘画音乐 - Magical Painting Music</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { 
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+    }
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+    }
+    #toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brush-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brush-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+    }
+    .brush-picker {
+      display: flex;
+      gap: 8px;
+    }
+    .brush-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .brush-btn:hover {
+      transform: scale(1.05);
+    }
+    .brush-btn:active {
+      transform: scale(0.95);
+    }
+    .brush-btn.active {
+      border-color: white;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+    .brush-piano { background: linear-gradient(145deg, #60a5fa, #3b82f6); }
+    .brush-guitar { background: linear-gradient(145deg, #fb923c, #f97316); }
+    .brush-drums { background: linear-gradient(145deg, #4ade80, #22c55e); }
+    .brush-bass { background: linear-gradient(145deg, #f87171, #ef4444); }
+    .mode-picker {
+      display: flex;
+      gap: 8px;
+    }
+    .mode-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      -webkit-tap-highlight-color: transparent;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .mode-btn:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .mode-btn.active {
+      border-color: white;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.4);
+    }
+    .size-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .size-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+    }
+    #size-slider {
+      width: 120px;
+      accent-color: #3b82f6;
+    }
+    #size-value {
+      color: white;
+      font-size: 14px;
+      min-width: 30px;
+    }
+    .collab-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #room-id {
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      min-width: 150px;
+    }
+    #join-room, #create-room {
+      padding: 8px 16px;
+      background: linear-gradient(145deg, #3b82f6, #2563eb);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    #join-room:hover, #create-room:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    #collab-status {
+      color: #4ade80;
+      font-size: 14px;
+    }
+    .control-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .control-btn {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .control-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .audio-start-btn {
+      background: linear-gradient(145deg, #22c55e, #16a34a);
+      border-color: #22c55e;
+    }
+    .audio-start-btn:hover {
+      background: linear-gradient(145deg, #16a34a, #15803d);
+    }
+    .audio-start-btn.started {
+      background: linear-gradient(145deg, #60a5fa, #3b82f6);
+      border-color: #60a5fa;
+    }
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      cursor: crosshair;
+    }
+    #canvas-strokes {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    #canvas-particles {
+      pointer-events: none;
+    }
+    #canvas-overlay {
+      pointer-events: none;
+    }
+    #help-overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.85);
+      border-radius: 16px;
+      padding: 30px;
+      color: white;
+      max-width: 500px;
+      z-index: 1000;
+      display: none;
+    }
+    #help-overlay.show {
+      display: block;
+    }
+    .help-title {
+      font-size: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #3b82f6;
+    }
+    .help-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    .help-color {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+    }
+    .help-text {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    #close-help {
+      display: block;
+      margin: 20px auto 0;
+      padding: 10px 30px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+    }
+    #loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    #loading-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 20px;
+      color: white;
+      font-size: 16px;
+    }
+    #volume-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #volume-icon {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 18px;
+    }
+    #volume-slider {
+      width: 80px;
+      accent-color: #4ade80;
+    }
+    .ai-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-btn {
+      padding: 8px 16px;
+      background: linear-gradient(145deg, #a855f7, #7c3aed);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    .ai-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+    }
+    #context-menu {
+      position: fixed;
+      display: none;
+      background: rgba(30, 30, 40, 0.95);
+      border-radius: 12px;
+      padding: 8px 0;
+      min-width: 180px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .context-menu-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      transition: background 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .context-menu-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .context-menu-item span {
+      font-size: 18px;
+    }
+    .context-menu-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 4px 0;
+    }
+  </style>
+  <script type="module" crossorigin src="/magic-paint-music/assets/index-BFX_YZtX.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div id="toolbar">
+      <div class="brush-section">
+        <span class="brush-label">模式:</span>
+        <div class="mode-picker">
+          <button class="mode-btn mode-draw active" data-mode="draw" title="绘画模式">✏️</button>
+          <button class="mode-btn mode-edit" data-mode="edit" title="编辑模式">🖱️</button>
+        </div>
+        <span class="brush-label">选择画笔:</span>
+        <div class="brush-picker">
+          <button class="brush-btn brush-piano active" data-instrument="piano" title="钢琴 🎹">🎹</button>
+          <button class="brush-btn brush-guitar" data-instrument="guitar" title="吉他 🎸">🎸</button>
+          <button class="brush-btn brush-drums" data-instrument="drums" title="鼓组 🥁">🥁</button>
+          <button class="brush-btn brush-bass" data-instrument="bass" title="贝斯 🎻">🎻</button>
+        </div>
+      </div>
+      <div class="ai-section">
+        <button id="ai-fill" class="ai-btn" title="AI 自动伴奏">🤖 AI伴奏</button>
+      </div>
+      
+      <div class="size-section">
+        <span class="size-label">笔触粗细:</span>
+        <input type="range" id="size-slider" min="2" max="20" value="5">
+        <span id="size-value">5px</span>
+      </div>
+      
+      <div id="volume-control">
+        <span id="volume-icon">🔊</span>
+        <input type="range" id="volume-slider" min="0" max="100" value="70">
+      </div>
+      
+      <div class="collab-section">
+        <input type="text" id="room-id" placeholder="输入房间号">
+        <button id="create-room">创建房间</button>
+        <button id="join-room">加入房间</button>
+        <span id="collab-status"></span>
+      </div>
+      
+      <div class="control-section">
+        <button class="control-btn" id="clear-canvas">清空画布</button>
+        <button class="control-btn" id="toggle-play">播放/暂停</button>
+        <button class="control-btn" id="show-help">帮助</button>
+        <button class="control-btn audio-start-btn" id="audio-start">🔊 启动音频</button>
+      </div>
+    </div>
+    
+    <div id="canvas-container">
+      <canvas id="canvas-strokes" class="canvas-layer"></canvas>
+      <canvas id="canvas-particles" class="canvas-layer"></canvas>
+      <canvas id="canvas-overlay" class="canvas-layer"></canvas>
+    </div>
+    
+    <div id="help-overlay">
+      <h2 class="help-title">🎨 魔法绘画音乐 🎵</h2>
+      <div class="help-item">
+        <div class="help-color" style="background: linear-gradient(145deg, #60a5fa, #3b82f6);"></div>
+        <span class="help-text">🔵 蓝色 = 钢琴 - 优雅的旋律</span>
+      </div>
+      <div class="help-item">
+        <div class="help-color" style="background: linear-gradient(145deg, #fb923c, #f97316);"></div>
+        <span class="help-text">🟠 橙色 = 吉他 - 温暖的和弦</span>
+      </div>
+      <div class="help-item">
+        <div class="help-color" style="background: linear-gradient(145deg, #4ade80, #22c55e);"></div>
+        <span class="help-text">🟢 绿色 = 鼓组 - 节奏的心跳</span>
+      </div>
+      <div class="help-item">
+        <div class="help-color" style="background: linear-gradient(145deg, #f87171, #ef4444);"></div>
+        <span class="help-text">🔴 红色 = 贝斯 - 深沉的低音</span>
+      </div>
+      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2);">
+        <p style="font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 8px;">🎯 玩法：</p>
+        <ul style="font-size: 13px; color: rgba(255,255,255,0.8); list-style: none; padding-left: 10px;">
+          <li>• 拖动速度决定节奏密度</li>
+          <li>• 笔触粗细代表音量大小</li>
+          <li>• 画圆圈形成循环乐句</li>
+          <li>• 画直线生成琶音乐句</li>
+          <li>• 点击产生单次音符</li>
+        </ul>
+      </div>
+      <button id="close-help">知道了!</button>
+    </div>
+  </div>
+  
+  <div id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loading-text">加载中...</div>
+  </div>
+  
+  <div id="context-menu">
+    <div class="context-menu-item" data-action="mirror">
+      <span>🪞</span> 生成倒影
+    </div>
+    <div class="context-menu-item" data-action="reverse">
+      <span>🔄</span> 生成逆行
+    </div>
+    <div class="context-menu-item" data-action="canon">
+      <span>🎼</span> 卡农副本
+    </div>
+    <div class="context-menu-item" data-action="invert">
+      <span>↕️</span> 音高倒置
+    </div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" data-action="delete">
+      <span>🗑️</span> 删除线条
+    </div>
+  </div>
+  
+</body>
+</html>
