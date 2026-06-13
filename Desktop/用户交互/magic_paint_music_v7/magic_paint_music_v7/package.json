@@ -1,0 +1,23 @@
+{
+  "name": "@magic-paint-music/monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "client",
+    "server",
+    "wasm-renderer"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@magic-paint-music/client",
+    "build:client": "npm run build --workspace=@magic-paint-music/client",
+    "build:server": "npm run build --workspace=@magic-paint-music/server",
+    "build:all": "npm run build:client; npm run build:server",
+    "dev:client": "npm run dev --workspace=@magic-paint-music/client",
+    "dev:server": "npm run dev --workspace=@magic-paint-music/server"
+  },
+  "devDependencies": {
+    "typedoc": "^0.28.19",
+    "typedoc-plugin-markdown": "^4.12.0"
+  }
+}

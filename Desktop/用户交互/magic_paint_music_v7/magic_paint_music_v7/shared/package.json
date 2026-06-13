@@ -1,0 +1,19 @@
+{
+  "name": "@magic-paint-music/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "前后端共享类型与 Socket 协议",
+  "type": "module",
+  "exports": {
+    "./events": "./events.ts",
+    "./protocol": "./protocol.ts",
+    "./validation": "./validation.ts",
+    "./signatureUtils": "./signatureUtils.ts",
+    "./conflictStrategy": "./conflictStrategy.ts",
+    "./package.json": "./package.json",
+    ".": "./protocol.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.4"
+  }
+}
